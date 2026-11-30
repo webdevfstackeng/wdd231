@@ -18,7 +18,6 @@
 /******************** BODY ***********************/
 body {
     font-family: 'Roboto', sans-serif;
-    font-display: swap;
     background-color: var(--bg-color);
     color: var(--text-color);
     line-height: 1.6;
