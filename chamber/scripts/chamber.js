@@ -149,17 +149,17 @@ function getLocalWeatherIcon(code) {
     '01d': 'images/weather-sun.svg',
     '01n': 'images/weather-moon.svg',
     '02d': 'images/weather-partly-cloudy.svg',
-    // '02n': 'images/weather-partly-cloudy.svg',
-    // '03d': 'images/weather-cloud.svg',
-    // '03n': 'images/weather-cloud.svg',
-    // '04d': 'images/weather-cloud.svg',
-    // '04n': 'images/weather-cloud.svg',
-    // '09d': 'images/weather-rain.svg',
-    // '09n': 'images/weather-rain.svg',
-    // '10d': 'images/weather-rain.svg',
-    // '10n': 'images/weather-rain.svg',
-    // '11d': 'images/weather-storm.svg',
-    // '11n': 'images/weather-storm.svg'
+    '02n': 'images/weather-partly-cloudy.svg',
+    '03d': 'images/weather-cloud.svg',
+    '03n': 'images/weather-cloud.svg',
+    '04d': 'images/weather-cloud.svg',
+    '04n': 'images/weather-cloud.svg',
+    '09d': 'images/weather-rain.svg',
+    '09n': 'images/weather-rain.svg',
+    '10d': 'images/weather-rain.svg',
+    '10n': 'images/weather-rain.svg',
+    '11d': 'images/weather-storm.svg',
+    '11n': 'images/weather-storm.svg'
   };
   return iconMap[code] || 'images/weather-partly-cloudy.svg';
 }
