@@ -27,7 +27,6 @@ function displayMembers(members) {
 
   members.forEach((member) => {
     const section = document.createElement('section');
-    //const lazyAttr = index >= 3 ? 'loading="lazy"' : '';
 
     section.innerHTML = `
     <img src="${member.image}" alt="${member.name} logo" width="${member.width || 150}" height="${member.height || 150}">

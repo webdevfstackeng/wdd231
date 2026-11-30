@@ -1,19 +1,16 @@
-// Select HTML elements for current weather
 const currentTemp = document.querySelector('#current-temp');
-const weatherIcon = document.querySelector('#weather-icon');
+const weatherIcon = document.querySelector('#weather-icon');  
 const captionDesc = document.querySelector('figcaption');
-
-// Select HTML container for the 3-day forecast
 const forecastContainer = document.querySelector('#forecast-container');
 
 // Required variables
-const myapiKey = "938a762003d285fe4bb5410bfcfd18f4"; 
-const lat = "-24.66";
-const lon = "25.90";
+const apiKey = '938a762003d285fe4bb5410bfcfd18f4'; // Keep your API key here
+const lat = '-24.65'; // Gaborone latitude
+const lon = '25.90';  // Gaborone longitude
 
-const currentUrl = `https://openweathermap.org{lat}&lon=${lon}&appid=${myapiKey}&units=metric`;
-const forecastUrl = `https://openweathermap.org{lat}&lon=${lon}&appid=${myapiKey}&units=metric`;
-
+const currentUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
+const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
+ 
 async function apiFetch() {
   try {
     const [currentRes, forecastRes] = await Promise.all([
@@ -28,7 +25,7 @@ async function apiFetch() {
       displayCurrentWeather(currentData);
       displayForecast(forecastData);
     } else {
-      throw Error("Failed to fetch weather data.");
+      throw Error(`Weather API error: ${currentRes.status} / ${forecastRes.status}`);
     }
   } catch (error) {
     console.error(error);
@@ -39,8 +36,8 @@ async function apiFetch() {
 function displayCurrentWeather(data) {
   currentTemp.innerHTML = `${data.main.temp.toFixed(0)}&deg;C`;
   
-  const iconsrc = `https://openweathermap.org${data.weather.icon}@2x.png`;
-  const desc = data.weather.description;
+  const iconsrc = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+  const desc = data.weather[0].description;
 
   weatherIcon.setAttribute('src', iconsrc);
   weatherIcon.setAttribute('alt', desc);
@@ -49,10 +46,10 @@ function displayCurrentWeather(data) {
 
 // Display 3-Day Forecast with Icons
 function displayForecast(data) {
-  forecastContainer.innerHTML = "";
+  forecastContainer.innerHTML = '';
 
   const threeDayForecast = data.list
-    .filter(item => item.dt_txt.includes("12:00:00"))
+    .filter(item => item.dt_txt.includes('12:00:00'))
     .slice(0, 3);
 
   threeDayForecast.forEach(day => {
@@ -60,17 +57,16 @@ function displayForecast(data) {
     const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
     const temp = day.main.temp.toFixed(0);
     
-    // Extract the icon and description for each forecast day
-    const iconCode = day.weather.icon;
-    const iconDesc = day.weather.description;
-    const iconUrl = `https://openweathermap.org${data.waether[0].icon}.png`;
+    const iconCode = day.weather[0].icon || '02d';
+    const iconDesc = day.weather[0].description || 'Clear sky';
+    const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
 
-    // Create the forecast card with the icon included
     const dayCard = document.createElement('div');
     dayCard.classList.add('forecast-day');
     dayCard.innerHTML = `
       <p class="day-name">${dayName}</p>
-      <img src="${iconUrl}" alt="${iconDesc}" width="50" height="50">
+      <img src="${iconUrl}" alt="${iconDesc}" width="50" height="50" loading="lazy">
+      <p class="day-desc">${iconDesc}</p>
       <p class="day-temp">${temp}&deg;C</p>
     `;
 
@@ -78,61 +74,65 @@ function displayForecast(data) {
   });
 }
 
-// MEMBER SPOTLIGHTS (JSON Data)
+// Execute weather fetch
+apiFetch();
 
-const membersURL = 'data/members.json'; // Update path to your JSON file
+// Memeber spotlights (JSON Data)
+const membersURL = 'data/members.json';
 const spotlightContainer = document.querySelector('#spotlight-container');
 
 async function loadSpotlights() {
+  if (!spotlightContainer) return;
+
   try {
     const response = await fetch(membersURL);
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
-    
+
     const data = await response.json();
-    
-    // Filter for Gold or Silver members
-    const eligibleMembers = data.members.filter(member => {
-      const level = member.membership_Level.toLowerCase();
+
+    const allMembers = Array.isArray(data) ? data : data.members;
+
+    // Filter the entire list to keep ONLY Gold or Silver members
+    const eligibleMembers = allMembers.filter(member => {
+      const level = String(member.membership_level).trim().toLowerCase();
       return level === 'gold' || level === 'silver';
     });
 
-    // Shuffle the filtered array randomly 
+    // Fisher-Yates shuffle across all eligible Gold/Silver members
     for (let i = eligibleMembers.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [eligibleMembers[i], eligibleMembers[j]] = [eligibleMembers[j], eligibleMembers[i]];
     }
 
-    //Random members (e.g., 3 members)
-    const selectedMembers = eligibleMembers.slice(0, 3);
+    // Slice the first 3 randomly shuffled members
+    const randomThree = eligibleMembers.slice(0, 3);
 
-    // Render the cards
-    displaySpotlights(selectedMembers);
+    // Render the 3 cards
+    displaySpotlights(randomThree);
 
   } catch (error) {
     console.error('Error loading member spotlights:', error);
-    spotlightContainer.innerHTML = '<p>Unable to load spotlights right now.</p>';
+    spotlightContainer.innerHTML = '<p>Unable to load member spotlights at this time.</p>';
   }
 }
 
 function displaySpotlights(members) {
-  spotlightContainer.innerHTML = ''; // Clear existing content
+  spotlightContainer.innerHTML = '';
 
   members.forEach(member => {
     const card = document.createElement('article');
-    card.classList.add('spotlight-card', member.membership_Level.toLowerCase());
+    card.classList.add('spotlight-card', member.membership_level.toLowerCase());
 
     card.innerHTML = `
-      <div class="spotlight-header">
-        <h3>${member.name}</h3>
-        <span class="badge">${member.membership_Level} Member</span>
-      </div>
-      <img src="${member.image}" alt="${member.name} logo" width="${member.width || 150}" height="${member.height || 150}" loading="lazy">
-      <div class="spotlight-info">
+      <span class="badge">${member.membership_level} Member</span>
+      <h3>${member.name}</h3>
+      <img src="${member.image}" alt="${member.name} logo" width="120" height="120" loading="lazy">
+      <div class="spotlight-contact">
         <p><strong>Address:</strong> ${member.address}</p>
-        <p><strong>Phone:</strong> <a href="tel:${member.whatsapp_number}">${member.whatsapp_number}</a></p>
-        <p><strong>Website:</strong> <a href="${member.websiteurl}" target="_blank" rel="noopener">${member.websiteurl}</a></p>
+        <p><strong>WhatsApp:</strong> <a href="tel:${member.whatsapp_number}">${member.whatsapp_number}</a></p>
+        <p><strong>Website:</strong> <a href="${member.websiteurl}" target="_blank" rel="noopener">Visit Website</a></p>
       </div>
     `;
 
@@ -140,6 +140,27 @@ function displaySpotlights(members) {
   });
 }
 
-// Execute the processes
-apiFetch();
+// Run on every page render
 loadSpotlights();
+
+
+function getLocalWeatherIcon(code) {
+  const iconMap = {
+    '01d': 'images/weather-sun.svg',
+    '01n': 'images/weather-moon.svg',
+    '02d': 'images/weather-partly-cloudy.svg',
+    // '02n': 'images/weather-partly-cloudy.svg',
+    // '03d': 'images/weather-cloud.svg',
+    // '03n': 'images/weather-cloud.svg',
+    // '04d': 'images/weather-cloud.svg',
+    // '04n': 'images/weather-cloud.svg',
+    // '09d': 'images/weather-rain.svg',
+    // '09n': 'images/weather-rain.svg',
+    // '10d': 'images/weather-rain.svg',
+    // '10n': 'images/weather-rain.svg',
+    // '11d': 'images/weather-storm.svg',
+    // '11n': 'images/weather-storm.svg'
+  };
+  return iconMap[code] || 'images/weather-partly-cloudy.svg';
+}
+  
